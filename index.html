@@ -1,0 +1,760 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffdf6">
+<title>Kulo Notes</title>
+
+<style>
+:root{
+--bg:#fffdf7;
+--card:#ffffff;
+--text:#29271f;
+--muted:#898477;
+--yellow:#e8b72e;
+--yellow-dark:#c9940d;
+--light:#fff5d5;
+--border:#eee8d7;
+}
+body.dark{
+--bg:#191813;
+--card:#242219;
+--text:#f6f2e6;
+--muted:#aaa493;
+--yellow:#f2c94c;
+--yellow-dark:#f2c94c;
+--light:#3a321d;
+--border:#403b2d;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+max-width:950px;margin:auto;padding:20px 16px;
+display:flex;align-items:center;justify-content:space-between
+}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+width:44px;height:44px;border-radius:13px;
+background:var(--yellow);color:#44340b;
+display:grid;place-items:center;position:relative;
+box-shadow:0 3px 8px #d5a52222;
+}
+.logo:before{
+content:"";width:19px;height:23px;
+border:2px solid currentColor;border-radius:3px;
+background:transparent;position:absolute;
+}
+.logo:after{
+content:"";width:11px;height:2px;
+background:currentColor;position:absolute;
+box-shadow:0 5px 0 currentColor;
+}
+.brand h1{font-size:21px;margin:0}
+.brand h1 span{color:var(--yellow-dark)}
+.brand p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.head-actions{display:flex;gap:7px}
+.icon-btn{
+width:39px;height:39px;border:1px solid var(--border);
+border-radius:11px;background:var(--card);
+color:var(--text);font-size:19px
+}
+main{max-width:950px;margin:auto;padding:5px 16px 110px}
+.toolbar{
+display:flex;align-items:center;justify-content:space-between;
+gap:10px;margin:28px 0 35px
+}
+.search{
+height:43px;flex:1;min-width:0;
+display:flex;align-items:center;gap:9px;
+padding:0 12px;background:var(--card);
+border:1px solid var(--border);border-radius:11px
+}
+.search span{font-size:21px;color:var(--muted)}
+.search input{
+width:100%;min-width:0;border:0;outline:0;
+background:transparent;color:var(--text);font-size:14px
+}
+.view-switch{
+display:flex;gap:3px;padding:3px;
+border:1px solid var(--border);background:var(--card);
+border-radius:10px;flex-shrink:0
+}
+.view-btn{
+width:38px;height:32px;border:0;background:transparent;
+color:var(--muted);border-radius:7px;font-size:18px
+}
+.view-btn.active{background:var(--light);color:var(--yellow-dark)}
+.add-btn{
+position:fixed;right:22px;bottom:35px;z-index:15;
+width:62px;height:62px;border:0;border-radius:20px;
+background:var(--yellow);color:#44340b;font-size:36px;
+display:grid;place-items:center;
+box-shadow:0 5px 16px #0002
+}
+.section{
+display:flex;align-items:center;justify-content:space-between;
+gap:8px;margin-bottom:12px
+}
+.section strong{font-size:14px}
+.section small{font-size:11px;color:var(--muted)}
+.fav-filter{
+border:0;background:transparent;
+color:var(--yellow-dark);font-size:12px
+}
+.notes.grid{
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px
+}
+.note{
+min-width:0;padding:11px;border:1px solid var(--border);
+border-radius:11px;background:var(--card);cursor:grab;
+position:relative;touch-action:pan-y;
+user-select:none;-webkit-user-select:none
+}
+.note-top{
+display:flex;justify-content:space-between;
+align-items:center;gap:5px
+}
+.note-heading{display:flex;align-items:center;gap:5px;min-width:0}
+.note h3{
+font-size:13px;line-height:1.35;margin:0;overflow-wrap:anywhere
+}
+.note p{
+color:var(--muted);font-size:11px;line-height:1.45;
+margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;
+display:-webkit-box;-webkit-line-clamp:3;
+-webkit-box-orient:vertical;overflow:hidden
+}
+.note-date{font-size:10px;color:var(--muted);margin-top:9px}
+.star{
+border:0;background:transparent;color:#a8a08d;
+font-size:17px;padding:0;flex-shrink:0
+}
+.star.on{color:var(--yellow-dark)}
+.note.dragging{opacity:.4;border:1px dashed var(--yellow-dark)}
+.note.drag-over{border:2px solid var(--yellow-dark)}
+.notes.list{display:flex;flex-direction:column;gap:7px}
+.notes.list .note{padding:10px 12px;border-radius:10px}
+.notes.list .note p{-webkit-line-clamp:2;margin-top:4px}
+.notes.list .note-date{margin-top:6px}
+.empty{
+grid-column:1/-1;text-align:center;padding:38px 12px;
+background:var(--card);border:1px dashed var(--border);
+border-radius:12px;color:var(--muted);font-size:13px
+}
+.editor-screen{
+position:fixed;inset:0;z-index:20;background:var(--bg);
+display:none;flex-direction:column;height:100dvh
+}
+.editor-screen.show{display:flex}
+.editor-header{
+flex-shrink:0;display:flex;align-items:center;
+justify-content:space-between;gap:10px;padding:12px 15px;
+padding-top:max(12px,env(safe-area-inset-top));
+border-bottom:1px solid var(--border);background:var(--card)
+}
+.editor-left{display:flex;align-items:center;gap:12px}
+.back-btn{
+border:0;background:var(--light);color:var(--yellow-dark);
+width:38px;height:38px;border-radius:10px;font-size:21px
+}
+.editor-header h2{font-size:16px;margin:0}
+.save-btn{
+border:0;border-radius:10px;padding:11px 19px;
+background:var(--yellow);color:#44340b;font-weight:bold
+}
+.editor-content{
+flex:1;min-height:0;display:flex;flex-direction:column;
+padding:20px 17px;overflow:auto
+}
+.title-input{
+width:100%;border:0;outline:0;background:transparent;
+color:var(--text);font-size:24px;font-weight:bold;
+padding:8px 0 17px
+}
+.body-input{
+width:100%;flex:1;min-height:220px;resize:none;
+border:0;outline:0;background:transparent;color:var(--text);
+font-size:16px;line-height:1.7;padding:5px 0
+}
+.editor-footer{
+flex-shrink:0;padding:10px 17px;
+padding-bottom:max(12px,env(safe-area-inset-bottom));
+border-top:1px solid var(--border);color:var(--muted);
+font-size:11px;background:var(--card);
+display:flex;justify-content:space-between;align-items:center
+}
+.delete-btn{
+border:0;background:transparent;color:#d34c4c;font-size:12px
+}
+.modal{
+position:fixed;inset:0;z-index:30;background:#0008;
+display:none;align-items:center;justify-content:center;padding:15px
+}
+.modal.show{display:flex}
+.dialog{
+width:100%;max-width:420px;padding:20px;
+border-radius:17px;background:var(--card);color:var(--text)
+}
+.dialog-head{
+display:flex;align-items:center;
+justify-content:space-between;margin-bottom:15px
+}
+.dialog-head h2{font-size:18px;margin:0}
+.close{
+width:34px;height:34px;border:0;border-radius:9px;
+background:var(--light);color:var(--text);font-size:20px
+}
+.field{
+width:100%;padding:13px;margin-bottom:11px;
+border:1px solid var(--border);border-radius:11px;
+outline:0;background:var(--bg);color:var(--text)
+}
+.primary,.secondary,.danger{
+padding:12px 14px;border:0;border-radius:10px;font-weight:bold
+}
+.primary{background:var(--yellow);color:#44340b}
+.secondary{background:var(--light);color:var(--yellow-dark)}
+.danger{background:#ffeded;color:#bd3333}
+.setting-row{
+display:flex;justify-content:space-between;
+align-items:center;padding:13px 0;
+border-bottom:1px solid var(--border);font-size:14px
+}
+.setting-row button{
+border:0;border-radius:9px;padding:8px 13px;
+background:var(--light);color:var(--yellow-dark)
+}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
+#authScreen{
+position:fixed;inset:0;z-index:40;background:var(--bg);
+display:none;align-items:center;justify-content:center;
+padding:20px;overflow-y:auto
+}
+.auth-box{
+width:100%;max-width:370px;padding:25px;
+background:var(--card);border:1px solid var(--border);
+border-radius:18px
+}
+.auth-box h2{margin:0 0 7px}
+.auth-box p{color:var(--muted);font-size:13px;line-height:1.5}
+.auth-box button{width:100%}
+.auth-link{
+border:0;background:transparent;
+color:var(--yellow-dark);padding:12px;font-size:13px
+}
+.google-btn{
+display:flex;align-items:center;justify-content:center;gap:10px;
+width:100%;padding:12px;margin-top:12px;
+border:1px solid var(--border);border-radius:10px;
+background:var(--card);color:var(--text);font-weight:bold
+}
+.google-icon{font-size:18px;font-weight:bold;color:#4285f4}
+.auth-divider{
+display:flex;align-items:center;gap:10px;margin:15px 0;
+color:var(--muted);font-size:11px
+}
+.auth-divider:before,.auth-divider:after{
+content:"";height:1px;flex:1;background:var(--border)
+}
+#authMessage{min-height:18px;color:#d34c4c;font-size:12px}
+button:disabled{opacity:.6;cursor:wait}
+@media(min-width:700px){
+.notes.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.add-btn{right:35px;bottom:35px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<div class="logo" aria-label="Notes"></div>
+<div><h1>Kulo <span>Notes</span></h1><p>Catatanmu, tersimpan rapi.</p></div>
+</div>
+<div class="head-actions">
+<button class="icon-btn" id="settingsBtn">⚙</button>
+<button class="icon-btn" id="accountBtn">♙</button>
+</div>
+</header>
+
+<main>
+<div class="toolbar">
+<div class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Telusuri catatan..."></div>
+<div class="view-switch">
+<button class="view-btn active" id="gridBtn">▦</button>
+<button class="view-btn" id="listBtn">☷</button>
+</div>
+</div>
+<div class="section">
+<strong id="sectionTitle">Catatan Saya</strong>
+<button class="fav-filter" id="favBtn">☆ Favorit</button>
+<small id="count">0 catatan</small>
+</div>
+<div class="notes grid" id="notes"></div>
+</main>
+
+<button class="add-btn" id="addBtn" title="Buat Catatan">＋</button>
+<footer id="cloudStatus">Kulo Notes · Menyiapkan penyimpanan...</footer>
+
+<section class="editor-screen" id="editorScreen">
+<div class="editor-header">
+<div class="editor-left">
+<button class="back-btn" id="backBtn">←</button>
+<h2 id="editorHeading">Buat Catatan</h2>
+</div>
+<button class="save-btn" id="saveBtn">Simpan</button>
+</div>
+<div class="editor-content">
+<input class="title-input" id="titleInput" placeholder="Judul catatan" maxlength="120">
+<textarea class="body-input" id="bodyInput" placeholder="Mulai tulis catatanmu di sini..."></textarea>
+</div>
+<div class="editor-footer">
+<span id="saveStatus">Siap menulis</span>
+<button class="delete-btn" id="deleteBtn" style="display:none">Hapus catatan</button>
+</div>
+</section>
+
+<div class="modal" id="settingsModal">
+<div class="dialog">
+<div class="dialog-head"><h2>Pengaturan</h2><button class="close" id="closeSettings">×</button></div>
+<div class="setting-row"><span>Tema aplikasi</span><button id="themeToggle">Dark Theme</button></div>
+<div class="setting-row"><span>Tampilan catatan</span><button id="viewSetting">Grid</button></div>
+</div>
+</div>
+
+<div class="modal" id="accountModal">
+<div class="dialog">
+<div class="dialog-head"><h2>Akun Saya</h2><button class="close" id="closeAccount">×</button></div>
+<div id="accountInfo"></div>
+<button class="secondary" id="logoutBtn" style="width:100%;margin-top:15px">Keluar Akun</button>
+</div>
+</div>
+
+<div id="authScreen">
+<div class="auth-box">
+<div class="logo" style="margin-bottom:18px" aria-label="Notes"></div>
+<h2 id="authHeading">Kulo Notes</h2>
+<p id="authDescription">Masuk atau buat akun untuk menyimpan catatan secara online.</p>
+<input class="field" id="emailInput" type="email" placeholder="Alamat email" autocomplete="email">
+<input class="field" id="passwordInput" type="password" placeholder="Password" autocomplete="current-password">
+<button class="primary" id="authSubmit">Login</button>
+<div class="auth-divider">atau</div>
+<button class="google-btn" id="googleBtn">
+<span class="google-icon">G</span>
+Lanjutkan dengan Google
+</button>
+<button class="auth-link" id="authSwitch">Belum punya akun? Daftar</button>
+<button class="auth-link" id="forgotBtn">Lupa password?</button>
+<div id="authMessage"></div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyBFX65hZSN7yY8RhHogRYqNJ9ni-87hQJ0",
+authDomain: "this-kulonotes.firebaseapp.com",
+projectId: "this-kulonotes",
+storageBucket: "this-kulonotes.firebasestorage.app",
+messagingSenderId: "480940260351",
+appId: "1:480940260351:web:774e61338f229e170c45ca"
+};
+
+(function(){
+const $=id=>document.getElementById(id);
+const NOTES_KEY="kulo_notes_v3";
+const THEME_KEY="kulo_theme_v3";
+const VIEW_KEY="kulo_view_v3";
+
+let notes=[];
+let currentUser=null;
+let editingId=null;
+let favoriteOnly=false;
+let saveTimer=null;
+let drag=null;
+let authMode="login";
+let unsubscribe=null;
+
+let auth=null,db=null;
+firebase.initializeApp(firebaseConfig);
+auth=firebase.auth();
+db=firebase.firestore();
+
+function localRead(){
+try{
+const a=JSON.parse(localStorage.getItem(NOTES_KEY)||"[]");
+return Array.isArray(a)?a:[];
+}catch(e){return[];}
+}
+function localWrite(){
+try{localStorage.setItem(NOTES_KEY,JSON.stringify(notes));}catch(e){}
+}
+function status(s){$("cloudStatus").textContent="Kulo Notes · "+s;}
+function escapeHTML(s){
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function formatDate(t){
+return new Date(t||Date.now()).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+}
+function render(){
+const q=$("searchInput").value.trim().toLowerCase();
+const data=notes.filter(n=>
+((n.title||"")+" "+(n.body||"")).toLowerCase().includes(q)&&
+(!favoriteOnly||n.favorite)
+);
+$("count").textContent=data.length+" catatan";
+$("sectionTitle").textContent=favoriteOnly?"Catatan Favorit":"Catatan Saya";
+$("favBtn").textContent=favoriteOnly?"← Semua Catatan":"☆ Favorit";
+if(!data.length){
+$("notes").innerHTML='<div class="empty">'+(q?"Catatan tidak ditemukan.":favoriteOnly?"Belum ada favorit.":"Belum ada catatan. Tekan + untuk membuat catatan.")+'</div>';
+return;
+}
+$("notes").innerHTML=data.map(n=>`
+<article class="note" data-id="${escapeHTML(n.id)}">
+<div class="note-top">
+<div class="note-heading"><h3>${escapeHTML(n.title||"Tanpa judul")}</h3></div>
+<button class="star ${n.favorite?"on":""}" data-star="${escapeHTML(n.id)}">${n.favorite?"★":"☆"}</button>
+</div>
+<p>${escapeHTML(n.body||"Belum ada isi.")}</p>
+<div class="note-date">${formatDate(n.updated)}</div>
+</article>`).join("");
+}
+function setView(view){
+$("notes").className="notes "+view;
+$("gridBtn").classList.toggle("active",view==="grid");
+$("listBtn").classList.toggle("active",view==="list");
+localStorage.setItem(VIEW_KEY,view);
+$("viewSetting").textContent=view==="grid"?"Grid":"Daftar";
+}
+function openEditor(note=null){
+clearTimeout(saveTimer);
+editingId=note?note.id:null;
+$("editorHeading").textContent=note?"Edit Catatan":"Buat Catatan";
+$("titleInput").value=note?note.title:"";
+$("bodyInput").value=note?note.body:"";
+$("deleteBtn").style.display=note?"block":"none";
+$("saveStatus").textContent="Siap menulis";
+$("editorScreen").classList.add("show");
+}
+async function cloudSave(note){
+if(!currentUser)return;
+try{
+await db.collection("users").doc(currentUser.uid)
+.collection("notes").doc(note.id).set(note);
+$("saveStatus").textContent="Tersimpan online";
+}catch(e){
+$("saveStatus").textContent="Gagal sinkron · coba lagi";
+console.error(e);
+}
+}
+function saveEditor(){
+const title=$("titleInput").value.trim();
+const body=$("bodyInput").value.trim();
+if(!title&&!body)return;
+const now=Date.now();
+let note;
+if(editingId){
+note=notes.find(n=>n.id===editingId);
+if(!note)return;
+note.title=title;note.body=body;note.updated=now;
+}else{
+const id=String(now)+"_"+Math.random().toString(36).slice(2,8);
+note={id,title,body,updated:now,favorite:false,order:0};
+notes.unshift(note);
+editingId=id;
+$("deleteBtn").style.display="block";
+$("editorHeading").textContent="Edit Catatan";
+}
+localWrite();
+render();
+if(currentUser)cloudSave(note);
+$("saveStatus").textContent=currentUser?"Menyimpan online...":"Tersimpan di perangkat";
+}
+function scheduleSave(){
+$("saveStatus").textContent="Menyimpan...";
+clearTimeout(saveTimer);
+saveTimer=setTimeout(saveEditor,450);
+}
+function closeEditor(){
+clearTimeout(saveTimer);
+saveEditor();
+$("editorScreen").classList.remove("show");
+editingId=null;
+}
+$("addBtn").onclick=()=>openEditor();
+$("backBtn").onclick=closeEditor;
+$("saveBtn").onclick=()=>{
+if(!$("titleInput").value.trim()&&!$("bodyInput").value.trim()){
+alert("Tulis judul atau isi catatan terlebih dahulu.");return;
+}
+closeEditor();
+};
+$("titleInput").addEventListener("input",scheduleSave);
+$("bodyInput").addEventListener("input",scheduleSave);
+
+$("deleteBtn").onclick=async()=>{
+if(!editingId)return;
+if(!confirm("Hapus catatan ini?"))return;
+const id=editingId;
+notes=notes.filter(n=>n.id!==id);
+localWrite();render();
+if(currentUser){
+try{await db.collection("users").doc(currentUser.uid).collection("notes").doc(id).delete();}
+catch(e){alert("Catatan gagal dihapus dari cloud. Periksa koneksi internet.");}
+}
+$("editorScreen").classList.remove("show");editingId=null;
+};
+
+$("notes").onclick=e=>{
+if(drag&&drag.moved)return;
+const star=e.target.closest("[data-star]");
+if(star){
+const n=notes.find(x=>x.id===star.dataset.star);
+if(n){n.favorite=!n.favorite;n.updated=Date.now();localWrite();render();if(currentUser)cloudSave(n);}
+return;
+}
+const card=e.target.closest("[data-id]");
+if(card){const n=notes.find(x=>x.id===card.dataset.id);if(n)openEditor(n);}
+};
+
+/* TEKAN DAN TAHAN KARTU UNTUK MEMINDAHKAN CATATAN */
+$("notes").addEventListener("pointerdown",e=>{
+if(e.target.closest("button"))return;
+const card=e.target.closest(".note");
+if(!card||$("searchInput").value.trim()||favoriteOnly)return;
+drag={id:card.dataset.id,startX:e.clientX,startY:e.clientY,moved:false,started:false};
+drag.timer=setTimeout(()=>{
+if(!drag)return;
+drag.started=true;
+card.classList.add("dragging");
+},280);
+});
+$("notes").addEventListener("pointermove",e=>{
+if(!drag)return;
+if(!drag.started){
+if(Math.abs(e.clientX-drag.startX)>12||Math.abs(e.clientY-drag.startY)>12){
+clearTimeout(drag.timer);
+drag=null;
+}
+return;
+}
+drag.moved=true;
+document.querySelectorAll(".note").forEach(c=>c.classList.remove("drag-over"));
+const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".note");
+if(target&&target.dataset.id!==drag.id)target.classList.add("drag-over");
+});
+async function finishDrag(e){
+if(!drag)return;
+clearTimeout(drag.timer);
+const d=drag;
+drag=null;
+document.querySelectorAll(".note").forEach(c=>c.classList.remove("dragging","drag-over"));
+if(!d.started)return;
+const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".note");
+if(!target||target.dataset.id===d.id){render();return;}
+const from=notes.findIndex(n=>n.id===d.id);
+const to=notes.findIndex(n=>n.id===target.dataset.id);
+if(from<0||to<0)return;
+const moved=notes.splice(from,1)[0];
+notes.splice(to,0,moved);
+notes.forEach((n,i)=>{n.order=i;});
+localWrite();render();
+if(currentUser){
+const batch=db.batch();
+notes.forEach(n=>{
+batch.set(db.collection("users").doc(currentUser.uid).collection("notes").doc(n.id),n);
+});
+try{await batch.commit();}catch(err){status("Gagal menyimpan urutan catatan");}
+}
+}
+$("notes").addEventListener("pointerup",finishDrag);
+$("notes").addEventListener("pointercancel",()=>{
+if(drag)clearTimeout(drag.timer);
+drag=null;
+document.querySelectorAll(".note").forEach(c=>c.classList.remove("dragging","drag-over"));
+});
+
+$("searchInput").oninput=render;
+$("gridBtn").onclick=()=>setView("grid");
+$("listBtn").onclick=()=>setView("list");
+$("favBtn").onclick=()=>{favoriteOnly=!favoriteOnly;render();};
+$("settingsBtn").onclick=()=>$("settingsModal").classList.add("show");
+$("closeSettings").onclick=()=>$("settingsModal").classList.remove("show");
+$("themeToggle").onclick=()=>setTheme(document.body.classList.contains("dark")?"light":"dark");
+$("viewSetting").onclick=()=>setView((localStorage.getItem(VIEW_KEY)||"grid")==="grid"?"list":"grid");
+
+function setTheme(theme){
+document.body.classList.toggle("dark",theme==="dark");
+localStorage.setItem(THEME_KEY,theme);
+$("themeToggle").textContent=theme==="dark"?"Light Theme":"Dark Theme";
+}
+
+function showAuth(mode="login"){
+authMode=mode;
+$("authScreen").style.display="flex";
+$("authHeading").textContent=mode==="login"?"Kulo Notes":"Buat Akun";
+$("authDescription").textContent=mode==="login"?"Login untuk membuka catatanmu.":"Daftar menggunakan email dan password.";
+$("authSubmit").textContent=mode==="login"?"Login":"Daftar Akun";
+$("authSwitch").textContent=mode==="login"?"Belum punya akun? Daftar":"Sudah punya akun? Login";
+$("forgotBtn").style.display=mode==="login"?"block":"none";
+$("authMessage").textContent="";
+}
+
+$("authSwitch").onclick=()=>showAuth(authMode==="login"?"register":"login");
+
+$("authSubmit").onclick=async()=>{
+const email=$("emailInput").value.trim();
+const password=$("passwordInput").value;
+if(!email||!password){$("authMessage").textContent="Isi email dan password.";return;}
+if(password.length<6){$("authMessage").textContent="Password minimal 6 karakter.";return;}
+$("authSubmit").disabled=true;
+$("authMessage").textContent="Memproses...";
+try{
+if(authMode==="register")await auth.createUserWithEmailAndPassword(email,password);
+else await auth.signInWithEmailAndPassword(email,password);
+}catch(e){
+const messages={
+"auth/email-already-in-use":"Email sudah terdaftar.",
+"auth/invalid-email":"Format email tidak valid.",
+"auth/weak-password":"Password terlalu mudah.",
+"auth/user-not-found":"Akun tidak ditemukan.",
+"auth/wrong-password":"Password salah.",
+"auth/invalid-credential":"Email atau password salah.",
+"auth/network-request-failed":"Periksa koneksi internet."
+};
+$("authMessage").textContent=messages[e.code]||"Tidak berhasil: "+e.message;
+}finally{$("authSubmit").disabled=false;}
+};
+
+/* LOGIN GOOGLE */
+$("googleBtn").onclick=async()=>{
+$("googleBtn").disabled=true;
+$("authMessage").textContent="Menghubungkan ke Google...";
+try{
+const provider=new firebase.auth.GoogleAuthProvider();
+provider.setCustomParameters({prompt:"select_account"});
+await auth.signInWithRedirect(provider);
+}catch(e){
+$("authMessage").textContent="Login Google gagal: "+e.message;
+$("googleBtn").disabled=false;
+}
+};
+
+$("forgotBtn").onclick=async()=>{
+const email=$("emailInput").value.trim();
+if(!email){$("authMessage").textContent="Masukkan email terlebih dahulu.";return;}
+try{
+await auth.sendPasswordResetEmail(email);
+$("authMessage").textContent="Link reset password dikirim ke email.";
+}catch(e){$("authMessage").textContent="Gagal mengirim email reset.";}
+};
+
+async function loadCloud(user){
+if(unsubscribe)unsubscribe();
+currentUser=user;
+status("Mengambil catatan cloud...");
+const ref=db.collection("users").doc(user.uid).collection("notes");
+try{
+const snap=await ref.get();
+if(snap.empty){
+const old=localRead();
+if(old.length){
+status("Memindahkan catatan lama ke cloud...");
+const batch=db.batch();
+old.forEach((n,i)=>{
+batch.set(ref.doc(String(n.id)),{...n,order:i});
+});
+await batch.commit();
+}
+}
+unsubscribe=ref.onSnapshot(snapshot=>{
+notes=snapshot.docs.map(d=>d.data()).sort((a,b)=>(a.order??0)-(b.order??0));
+localWrite();
+render();
+status("Tersimpan online · "+(user.displayName||user.email||"Akun Google"));
+},err=>{
+status("Tidak dapat menyinkronkan catatan");
+console.error(err);
+});
+$("authScreen").style.display="none";
+}catch(e){
+status("Gagal memuat cloud. Periksa koneksi.");
+alert("Tidak dapat mengambil catatan online. Coba lagi.");
+}
+}
+
+$("accountBtn").onclick=()=>{
+if(!currentUser){showAuth("login");return;}
+const display=currentUser.displayName||currentUser.email||"Akun Google";
+$("accountInfo").innerHTML="<p style='color:var(--muted);font-size:13px'>Akun yang digunakan</p><strong>"+escapeHTML(display)+"</strong>";
+$("accountModal").classList.add("show");
+};
+$("closeAccount").onclick=()=>$("accountModal").classList.remove("show");
+
+$("logoutBtn").onclick=async()=>{
+if(confirm("Keluar dari akun?")){
+$("accountModal").classList.remove("show");
+await auth.signOut();
+}
+};
+
+["settingsModal","accountModal"].forEach(id=>{
+$(id).addEventListener("click",e=>{
+if(e.target===$(id))$(id).classList.remove("show");
+});
+});
+
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape"){
+if($("editorScreen").classList.contains("show"))closeEditor();
+$("settingsModal").classList.remove("show");
+$("accountModal").classList.remove("show");
+}
+});
+
+setTheme(localStorage.getItem(THEME_KEY)||"light");
+setView(localStorage.getItem(VIEW_KEY)||"grid");
+notes=localRead();
+render();
+
+auth.getRedirectResult().catch(e=>{
+console.error("Google redirect:",e);
+$("authMessage").textContent="Login Google gagal: "+e.message;
+});
+auth.onAuthStateChanged(user=>{
+if(user)loadCloud(user);
+else{
+if(unsubscribe){unsubscribe();unsubscribe=null;}
+currentUser=null;
+notes=localRead();
+render();
+showAuth("login");
+status("Silakan login");
+}
+});
+})();
+</script>
+</body>
+</html>
+
+}
+});
+}
+})();
+</script>
+</body>
+</html>
+;
+</script>
+</body>
+</html>
